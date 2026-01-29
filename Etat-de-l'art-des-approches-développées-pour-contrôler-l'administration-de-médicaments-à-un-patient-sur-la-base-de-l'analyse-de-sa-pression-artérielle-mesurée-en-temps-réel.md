@@ -1,4 +1,3 @@
-
 # Introduction
 
 Contrôler l'administration de médicaments à un patient sur la base de l'analyse de sa pression artérielle mesurée en temps réel => **systèmes de contrôle en boucle fermée (Closed-Loop Control Systems) pour la gestion hémodynamique.**
@@ -210,6 +209,34 @@ Lien ArXiv : arXiv:1801.01290
 
 * [Soft Actor-Critic (SAC) for Continuous Control: An Introduction with Potential Implications for Bioengineering](https://medium.com/@exsenily/soft-actor-critic-sac-for-continuous-control-an-introduction-and-possible-implications-for-5767e4cd620a)
 
+Ce site est un article technique publié sur Medium en janvier 2026 par Junkai Wang. Il s'agit d'un tutoriel qui fait le lien entre la théorie que nous venons d'aborder et une application pratique concrète.
+
+Voici de quoi il traite en détail :
+
+##### 1. Une introduction pédagogique au SAC 
+L'article explique pourquoi le Soft Actor-Critic (SAC) est supérieur aux autres méthodes (comme PPO ou TD3) pour le contrôle continu. Il reprend les points clés que nous avons discutés :
+
+* L'avantage d'une politique stochastique (probabiliste) pour mieux explorer.
+
+* L'utilisation de l'entropie pour éviter que l'IA ne se fige trop vite sur une mauvaise solution.
+
+* Une démonstration de code utilisant la librairie Stable-Baselines3 sur un environnement virtuel classique (LunarLanderContinuous-v3, faire atterrir une fusée).
+
+##### 2. Une application spécifique : La Bio-ingénierie (Exosquelettes) 
+C'est la partie "Implications" du titre. L'auteur discute de l'utilisation du SAC pour contrôler des exosquelettes de rééducation du membre supérieur (pour des patients souffrant d'atrophie musculaire).
+
+Le problème du PID : Il note que les contrôleurs classiques (PID) sont trop "rigides". Si un patient a un spasme musculaire, le PID va forcer contre le bras du patient pour maintenir la trajectoire, ce qui peut être dangereux ou douloureux.
+
+L'avantage du SAC : Grâce à sa nature probabiliste et souple, le SAC apprend à être plus "compliant" (il tolère une erreur de position pour ne pas blesser le patient), ce qui rejoint parfaitement la notion de sécurité que vous recherchez pour l'hémodynamique.
+
+En résumé, c'est une excellente ressource si vous cherchez à comprendre comment implémenter le SAC techniquement (avec du code Python) tout en voyant un cas d'usage médical proche de vos préoccupations (la sécurité patient face à un contrôleur automatique).
+
+
+
+
+
+
+
 
 
 #### 6. Bibliothèque
@@ -224,6 +251,41 @@ Lien ArXiv : arXiv:1801.01290
 |Stabilité	|Fragile (Sensible aux hyperparamètres)|	Robuste (Plus stable)|
 |Application Médicale|	Bon pour la preuve de concept|	Meilleur pour la sécurité et la variabilité patient|
 
+----------------------------------------------------------------------------------
+# Projet FHU
+
+SOurces :
+* [Soft Actor–Critic for Insulin Dosing: A Maximum-Entropy Reinforcement Learning Approach to Glucose Control](https://medium.com/@edward.goh22/soft-actor-critic-for-insulin-dosing-a-maximum-entropy-reinforcement-learning-approach-to-glucose-1ffe26a0fcd8)
+* [Soft Actor-Critic (SAC) for Continuous Control: An Introduction with Potential Implications for Bioengineering](https://medium.com/@exsenily/soft-actor-critic-sac-for-continuous-control-an-introduction-and-possible-implications-for-5767e4cd620a)
+
+## Utilisation du SAC pour contrôler des exosquelettes de rééducation du membre supérieur (pour des patients souffrant d'atrophie musculaire).
+
+Le problème du PID : Il note que les contrôleurs classiques (PID) sont trop "rigides". Si un patient a un spasme musculaire, le PID va forcer contre le bras du patient pour maintenir la trajectoire, ce qui peut être dangereux ou douloureux.
+
+L'avantage du SAC : Grâce à sa nature probabiliste et souple, le SAC apprend à être plus "compliant" (il tolère une erreur de position pour ne pas blesser le patient), ce qui rejoint parfaitement la notion de sécurité que vous recherchez pour l'hémodynamique.
+Exosquelette
+
+### Parallèle avec l'hémodynamique
+#### 1. Le problème du PID : La "Rigidité" = Le risque de Surdosage
+Le texte dit : "Le PID va forcer contre le bras [...] ce qui peut être dangereux."
+* En Robotique : Si le bras se bloque (spasme), le PID voit l'erreur augmenter et injecte de plus en plus de courant dans le moteur pour forcer le passage. Résultat : blessure.
+* En Hémodynamique (Votre cas) : Imaginez que le signal de pression artérielle chute brutalement à cause d'un artefact (le chirurgien appuie sur l'artère ou le patient bouge).
+>* Le PID ne "comprend" pas le contexte. Il voit juste : Erreur = Cible - Mesure.
+>* Il va réagir "rigidement" en augmentant massivement la dose de vasopresseurs pour compenser cette fausse chute.
+>* Résultat : Quand l'artefact disparaît, le patient se retrouve avec une dose énorme dans le sang $\rightarrow$ Hypertension sévère (Overshoot). C'est l'équivalent hémodynamique de la "blessure".
+#### 2. L'avantage du SAC : La "Compliance" = La Sécurité Physiologique
+Le texte dit : "Le SAC apprend à être plus compliant (il tolère une erreur de position)."
+
+C'est l'argument clé pour la sécurité médicale.
+
+* La notion de "Compliance" (Souplesse) : En médecine, on préfère souvent une "hypotension permissive" (être un peu sous la cible, par exemple 63 mmHg au lieu de 65) plutôt que de risquer une toxicité médicamenteuse pour atteindre la cible à tout prix.
+
+* Pourquoi le SAC fait ça ?
+>* Grâce à l'entropie (son désir de garder des options ouvertes) et à sa nature probabiliste, le SAC ne réagit pas violemment à chaque petite variation.
+>* Il agit comme un amortisseur. Il "lisse" la réponse. Si la pression baisse, il augmente la dose progressivement, en "tâtant le terrain" (grâce à sa distribution de probabilité), plutôt qu'en envoyant une commande brute.
+
+
+## SAC & hémodynamque
 
 ----------------------------------------------------------------------------------
 # Points à approfondir
