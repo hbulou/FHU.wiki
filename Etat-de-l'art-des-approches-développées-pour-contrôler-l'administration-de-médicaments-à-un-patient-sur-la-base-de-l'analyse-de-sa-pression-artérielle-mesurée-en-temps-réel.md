@@ -322,7 +322,74 @@ Synthèse
 
 "L'utilisation du SAC permet de s'affranchir des limites du contrôle linéaire sur un système à fort retard et bruité. En intégrant un terme de régularisation entropique, l'algorithme privilégie des trajectoires dans l'espace des phases qui maximisent la stabilité structurelle (robustesse) plutôt que la simple minimisation immédiate de l'erreur, évitant ainsi les régimes oscillatoires caractéristiques des systèmes à rétroaction mal conditionnés."
 
-----------------------------------------------------------------------------------
+-------------------------------------------------------------------
+# La pression artérielle
+
+* Modèles informatiques, mathématiques ou biologiques qui permettent de simuler la pression arterielle d'un corps humain
+* Plusieurs dégrés de complexité, allant de l'analogie électrique simple (0D) à la mécanique des fluides complexe (3D), jusqu'aux "moteurs physiologiques" complets.
+* 4 grandes familles de modèles
+### 1. Les Modèles à Paramètres Concentrés
+* Approche la plus courante pour le contrôle-commande. On modélise le système cardiovasculaire par une analogie électrique (Hydraulique $\leftrightarrow$ Électricité).
+#### **Le Modèle "Windkessel" ("chambre à air") :** 
+##### Source : 
+* [Taous-Meriem Laleg, 2005](https://inria.hal.science/inria-00000909/document)
+* [Westerhof2009](https://link.springer.com/article/10.1007/s11517-008-0359-2	)
+
+C'est un modèle purement phénoménologique qui repose repose sur des équations différentielles linéaires familières. C’est le le physiologiste allemand Otto Frank [[Franck1899](https://link.springer.com/article/10.1007/s11517-008-0359-2#ref-CR18 "Frank O (1899) Die Grundform des arteriellen Pulses. Z Biol 37 : 483-526")] qui a formulé quantitativement et popularisé le modèle de Windkessel à deux éléments, composé d’un élément de résistance et d’un élément de compliance. La loi de Poiseuille stipule que la résistance est inversement proportionnelle au rayon du vaisseau sanguin à la puissance quatre. La résistance à l’écoulement dans le système artériel se situe donc principalement dans les vaisseaux de résistance : les plus petites artères et les artérioles. En additionnant correctement toutes les résistances individuelles de la microcirculation, on obtient la résistance de l’ensemble. Pour modéliser le système, on peut faire une analogie avce un circuit électronique.
+##### Analogie électronique
+C'est un circuit RC ou RLC.
+
+![Fig](./circuits.png)
+
+- **Variables :** La Pression $P(t)$ est la Tension $U(t)$, le Débit $Q(t)$ est le Courant $I(t)$.
+- **Composants :**
+>- **R (Résistance) :** Résistance Vasculaire Systémique (la constriction des vaisseaux). C'est ce que modifient les vasopresseurs.
+>- **C (Condensateur) :** Compliance artérielle (l'élasticité de l'aorte qui stocke l'énergie).
+>- **L (Inductance) :** Inertie du sang (ajoutée dans les modèles à 4 éléments).
+- **Équation type (Windkessel 2-éléments) :**
+$$I(t) = \frac{P(t)}{R} + C \frac{dP(t)}{dt}$$
+- **Intérêt :** Très rapide à calculer, idéal pour tester la stabilité d'un contrôleur PID ou SAC basique.
+### 2. Les Moteurs Physiologiques "In Silico" (Open Source)
+
+C'est le standard actuel pour la recherche en bio-ingénierie. Ce sont des logiciels complexes qui intègrent des centaines d'équations différentielles couplées pour simuler non seulement la pression, mais aussi la chimie du sang, la respiration et la réponse aux médicaments (Pharmacocinétique/Pharmacodynamique - PK/PD).
+
+- **BioGears (C++) :**
+    
+    - C'est le moteur de référence open-source, financé par l'armée américaine.
+        
+    - Il permet d'injecter virtuellement de la "Noradrénaline" et de voir la pression monter avec les bons délais physiologiques et les effets de saturation.
+        
+    - C'est souvent l'environnement utilisé pour entraîner les agents d'Apprentissage par Renforcement (RL).
+        
+- **HumMod :**
+    
+    - Basé sur les travaux légendaires d'Arthur Guyton (pionnier de la physiologie quantitative). Il contient plus de 5000 variables interconnectées.
+### 3. Les Modèles de Propagation d'Onde (1D - Navier-Stokes)
+
+Si votre objectif est d'analyser la **forme de l'onde** de pression (ce que l'article de Michard appelle "Arterial Pressure Waveform" ) et non juste la valeur moyenne, les modèles 0D ne suffisent pas.
+
+- **Physique :** Résolution des équations de Navier-Stokes simplifiées (1D) le long d'un réseau de tubes élastiques (l'arbre artériel).
+    
+- **Intérêt :** Permet de simuler des phénomènes physiques comme la réflexion des ondes, l'amortissement (damping) ou la résonance, des problèmes cités comme critiques pour la mesure clinique.
+    
+- **Application :** Utile si l'IA doit détecter des artefacts ou calculer le volume d'éjection systolique à partir de la courbe (Pulse Contour Analysis).
+### 4. Le Modèle Biologique (In Vivo)
+
+Avant l'humain, il existe un standard biologique.
+
+- **Le modèle porcin (Cochon) :**
+    
+    - Le système cardiovasculaire du cochon est extrêmement proche de celui de l'homme en termes de taille, de débit et de réponse aux médicaments.
+        
+    - La plupart des papiers validant des contrôleurs en boucle fermée (comme ceux cités précédemment) passent par une étape "animal lab" sur des porcs anesthésiés.
+### Résumé pour le projet FHU
+
+Pour développer un contrôleur **SAC (Soft Actor-Critic)** :
+
+1. **On commence par un Windkessel (Python) :** C code en quelques lignes. Cela vous permet de vérifier que votre algo "apprend" la relation de base (J'injecte $\rightarrow$ La pression monte).
+    
+2. **Puis on passe à BioGears (C++/Python wrapper) :** Pour tester la robustesse face à une physiologie "réaliste" qui inclut les délais de réaction aux drogues et les mécanismes de compensation du corps (ex: le cœur accélère si la pression baisse).
+-------------------------------------------------------------------
 # Points à approfondir
 
 - comment procède-t-on pour mettre à jour en temps réel un modèle mathématique prédictif (MPC) ?
