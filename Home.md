@@ -1,3 +1,6 @@
+[Nano Ban.](https://gemini.google.com/app/9d686a6d638c57f0)
+
+
 [Appel à projet 2026](https://fondation-force.fr/appel-a-projets-2026/)
 
 [Etat de l'art des approches développées pour contrôler l'administration de médicaments à un patient sur la base de l'analyse de sa pression artérielle mesurée en temps réel](https://github.com/hbulou/FHU/wiki/Etat-de-l'art-des-approches-d%C3%A9velopp%C3%A9es-pour-contr%C3%B4ler-l'administration-de-m%C3%A9dicaments-%C3%A0-un-patient-sur-la-base-de-l'analyse-de-sa-pression-art%C3%A9rielle-mesur%C3%A9e-en-temps-r%C3%A9el#projet-fhu)
